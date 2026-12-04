@@ -24,6 +24,7 @@ import dgram, { type RemoteInfo } from 'node:dgram';
 
 import type { DeviceId, ObisCode, Timestamp, ShrdzmMsg } from './lib/types';
 import * as history from './lib/shrdzmHistory';
+import { registerUsedResource } from './lib/usedResources';
 
 const OBIS: {
     [key: ObisCode]: {
@@ -1005,6 +1006,11 @@ class Shrdzm extends utils.Adapter {
             this.log.info(`server listening at ${address.address}:${address.port}`);
 
             this.udp4SrvRetry = 12 * 60; // app. 1h of retries
+            void registerUsedResource(
+                this,
+                'udpPort',
+                this.config.bindIp ? { port: address.port, bind: this.config.bindIp } : { port: address.port },
+            );
 
             await this.setState('info.connection', true, true);
         }

@@ -24,6 +24,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var utils = __toESM(require("@iobroker/adapter-core"));
 var import_node_dgram = __toESM(require("node:dgram"));
 var history = __toESM(require("./lib/shrdzmHistory"));
+var import_usedResources = require("./lib/usedResources");
 const OBIS = {
   "1.6.0": {
     // Viertelstundenmaximum (Bezug) in kW
@@ -868,6 +869,11 @@ ${err.stack}`);
       const address = this.udp4Srv.address();
       this.log.info(`server listening at ${address.address}:${address.port}`);
       this.udp4SrvRetry = 12 * 60;
+      void (0, import_usedResources.registerUsedResource)(
+        this,
+        "udpPort",
+        this.config.bindIp ? { port: address.port, bind: this.config.bindIp } : { port: address.port }
+      );
       await this.setState("info.connection", true, true);
     }
   }
